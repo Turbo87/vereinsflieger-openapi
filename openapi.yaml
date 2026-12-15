@@ -1,7 +1,7 @@
 openapi: 3.1.2
 info:
   title: Vereinsflieger REST API
-  version: 0.20260911.0
+  version: 0.20261214.0
 servers:
   - url: https://www.vereinsflieger.de/interface/rest
     description: Vereinsflieger
@@ -10,7 +10,7 @@ servers:
 externalDocs:
   description: Offizielle REST-API-Spezifikation (Anmeldung erforderlich)
   url: https://vereinsflieger.de/member/help/download?file=VereinsfliegerRestInterface.pdf
-x-source-document-date: '2026-09-11'
+x-source-document-date: '2026-12-14'
 tags:
   - name: Anmeldefunktionen
   - name: Mitglieder

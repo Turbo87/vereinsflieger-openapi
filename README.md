@@ -1,6 +1,6 @@
 # Vereinsflieger OpenAPI
 
-This repository contains an unofficial OpenAPI 3.1 description of the Vereinsflieger REST API. It covers the 44 operations in the [official REST API specification](https://vereinsflieger.de/member/help/download?file=VereinsfliegerRestInterface.pdf) dated 11 September 2026. The official document requires a Vereinsflieger website login.
+This repository contains an unofficial OpenAPI 3.1 description of the Vereinsflieger REST API. It covers the 47 operations in the [official REST API specification](https://vereinsflieger.de/member/help/download?file=VereinsfliegerRestInterface.pdf) dated 14 December 2026. The official document requires a Vereinsflieger website login.
 
 The contract is maintained in [openapi.yaml](openapi.yaml). Its version is independent of the API: `0.YYYYMMDD.patch` uses the official document date as the minor version, while the patch version changes for description updates based on the same document. The source date is also recorded in `x-source-document-date`.
 
