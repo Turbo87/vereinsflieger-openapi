@@ -23,6 +23,7 @@ tags:
   - name: Allgemeiner Verkauf
   - name: Datensicherung
   - name: Gutscheine
+  - name: Seminarverwaltung
 paths:
   /auth/accesstoken:
     get:
@@ -1465,6 +1466,36 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Voucher'
+          x-verification:
+            basis: inference
+        '400':
+          description: Ungültige Anfrage
+          x-verification:
+            basis: documentation
+        '401':
+          description: Nicht Authentifiziert
+          x-verification:
+            basis: documentation
+  /seminar/list/current:
+    post:
+      operationId: listCurrentSeminars
+      summary: Aktuell laufende Seminare auslesen
+      description: Liste der aktuell laufenden Seminare (LSVPlus und Flightcenter)
+      tags:
+        - Seminarverwaltung
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ListCurrentSeminarsRequest'
+      responses:
+        '200':
+          description: Erfolgreich
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SeminarListResponse'
           x-verification:
             basis: inference
         '400':
@@ -3475,3 +3506,253 @@ components:
           description: >-
             Neuer Status: 1 = "Erstellt", 2 = "Aktiviert", 6 = "Teilw. eingelöst",
             3 = "Eingelöst", 4 = "Abgelaufen", 5 = "Storniert"
+    ListCurrentSeminarsRequest:
+      type: object
+      required:
+        - accesstoken
+      properties:
+        accesstoken:
+          type: string
+    SeminarListResponse:
+      type: object
+      properties:
+        httpstatuscode:
+          type: integer
+      patternProperties:
+        '^[0-9]+$':
+          $ref: '#/components/schemas/Seminar'
+    Seminar:
+      type: object
+      properties:
+        semid:
+          type: integer
+          description: Eindeutige SeminarId
+        createtime:
+          type: string
+          description: Erstellungszeitpunkt
+        modifytime:
+          type: string
+          description: Zeitpunkt der letzten Änderung
+        shorttitle:
+          type: string
+          description: Kurzbezeichnung
+        title:
+          type: string
+          description: Bezeichnung
+        description:
+          type: string
+          description: Seminarbeschreibung
+        confirmationtext:
+          type: string
+          description: Text der Anmeldebestätigung
+        targets:
+          type: string
+          description: Seminarziele
+        content:
+          type: string
+          description: Seminarinhalte
+        additionalinfo:
+          type: string
+          description: Weitere Informationen
+        confirmation2text:
+          type: string
+          description: Text der Teilnahmebescheinigung
+        interncomment:
+          type: string
+          description: Interner Kommentar
+        status:
+          $ref: '#/components/schemas/SeminarCodedValue'
+          description: Status des Seminars
+        minuser:
+          type: integer
+          description: Minimale Teilnehmeranzahl
+        maxuser:
+          type: integer
+          description: Maximale Teilnehmeranzahl
+        semcatid:
+          type: string
+          description: Seminarkategorie
+        contactperson:
+          $ref: '#/components/schemas/SeminarContactPerson'
+          description: Kontaktperson
+        signatureperson:
+          $ref: '#/components/schemas/SeminarSignaturePerson'
+          description: Zeichnungsberechtigte Person
+        paymentdate:
+          type: string
+          format: date
+          description: Zahldatum
+        maxregistrationdate:
+          type: string
+          format: date
+          description: Letztes Registrierungsdatum
+        educationperiod:
+          type: integer
+          description: 1 = Bildungszeit anrechenbar
+        visibility:
+          $ref: '#/components/schemas/SeminarCodedValue'
+          description: Sichtbarkeit
+        seminarurl:
+          type: string
+          description: URL zur Seminaranmeldung
+        userfield:
+          type: object
+          description: Zusatzfelder mit den Schlüsseln 1 bis 10
+          patternProperties:
+            '^([1-9]|10)$':
+              $ref: '#/components/schemas/SeminarUserField'
+        appointments:
+          type: array
+          description: Termine
+          items:
+            $ref: '#/components/schemas/SeminarAppointment'
+        seminarprices:
+          type: array
+          description: Seminarpreise
+          items:
+            $ref: '#/components/schemas/SeminarPrice'
+        participants:
+          type: array
+          description: Teilnehmerliste
+          items:
+            $ref: '#/components/schemas/SeminarParticipant'
+    SeminarCodedValue:
+      type: object
+      properties:
+        value:
+          type: integer
+          description: Wert
+        valuetext:
+          type: string
+          description: Bezeichnung des Werts
+    SeminarContactPerson:
+      type: object
+      properties:
+        uidcontact:
+          type: integer
+          description: uid der Kontaktperson
+        lastname:
+          type: string
+          description: Nachname
+        firstname:
+          type: string
+          description: Vorname
+    SeminarSignaturePerson:
+      type: object
+      properties:
+        uidsignature:
+          type: integer
+          description: uid der zeichnungsberechtigten Person
+        lastname:
+          type: string
+          description: Nachname
+        firstname:
+          type: string
+          description: Vorname
+    SeminarUserField:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Index (1 bis 10)
+        name:
+          type: string
+          description: Bezeichnung
+        datatype:
+          $ref: '#/components/schemas/SeminarCodedValue'
+          description: Datentyp
+        datavalues:
+          type: array
+          description: Auswahlmöglichkeiten bei Datentyp 3 (Auswahl)
+          items:
+            type: string
+        visibility:
+          $ref: '#/components/schemas/SeminarCodedValue'
+          description: >-
+            Sichtbarkeit: 0 = Keine Veröffentlichung, 1 = Alle Vereine im eigenen
+            Landesverband, 2 = Alle Vereine in Vereinsflieger.de
+    SeminarAppointment:
+      type: object
+      properties:
+        location:
+          type: string
+          description: Veranstaltungsort
+        datefrom:
+          type: string
+          description: Start
+        dateto:
+          type: string
+          description: Ende
+        description:
+          type: string
+          description: Beschreibung
+    SeminarPrice:
+      type: object
+      properties:
+        articleid:
+          type: string
+          description: Artikelnummer
+        title:
+          type: string
+          description: Bezeichnung
+        accountname:
+          type: string
+          description: Sachkonto
+        costtypename:
+          type: string
+          description: Kostenstelle
+        salestax:
+          type: number
+          description: Mehrwertsteuer
+        unitprice:
+          type: number
+          description: Preis
+    SeminarParticipant:
+      type: object
+      properties:
+        firstname:
+          type: string
+          description: Vorname
+        lastname:
+          type: string
+          description: Nachname
+        memberid:
+          type: string
+          description: Mitgliedsnummer
+        registerstatus:
+          $ref: '#/components/schemas/SeminarCodedValue'
+          description: >-
+            Registrierungsstatus: 1 = Anfrage, 2 = Angemeldet, 3 = Auf Warteliste,
+            4 = Storniert
+        registerdate:
+          type: string
+          format: date
+          description: Registrierungsdatum
+        comment:
+          type: string
+          description: Kommentar
+        paymentdate:
+          type: string
+          format: date
+          description: Zahldatum
+        articleid:
+          type: string
+          description: Artikelnummer des Preises
+        userfield:
+          type: object
+          description: Werte der Zusatzfelder mit den Schlüsseln 1 bis 10
+          patternProperties:
+            '^([1-9]|10)$':
+              $ref: '#/components/schemas/SeminarParticipantUserField'
+    SeminarParticipantUserField:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Index
+        value:
+          type: string
+          description: Wert
+        valuetext:
+          type: string
+          description: Bezeichnung des Werts bei Auswahlfeldern
