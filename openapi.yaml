@@ -1506,6 +1506,36 @@ paths:
           description: Nicht Authentifiziert
           x-verification:
             basis: documentation
+  /seminar/list/open:
+    post:
+      operationId: listOpenSeminars
+      summary: Künftige Seminare auslesen
+      description: Liste der künftigen Seminare (LSVPlus und Flightcenter)
+      tags:
+        - Seminarverwaltung
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ListOpenSeminarsRequest'
+      responses:
+        '200':
+          description: Erfolgreich
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SeminarListResponse'
+          x-verification:
+            basis: inference
+        '400':
+          description: Ungültige Anfrage
+          x-verification:
+            basis: documentation
+        '401':
+          description: Nicht Authentifiziert
+          x-verification:
+            basis: documentation
 components:
   schemas:
     AccessTokenResponse:
@@ -3756,3 +3786,10 @@ components:
         valuetext:
           type: string
           description: Bezeichnung des Werts bei Auswahlfeldern
+    ListOpenSeminarsRequest:
+      type: object
+      required:
+        - accesstoken
+      properties:
+        accesstoken:
+          type: string
